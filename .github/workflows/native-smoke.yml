@@ -16,6 +16,9 @@ name: Native smoke test
 # Swift packages) that runs on other branches restore.
 on:
   workflow_dispatch:
+  # Temporary: run on this branch until the workflow is on main.
+  push:
+    branches: [claude/project-thread-y4noee]
 
 permissions:
   contents: read
