@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:medusa_mobile/api/models/models.dart';
 import 'package:medusa_mobile/cart/widgets/cart_content.dart';
 import 'package:medusa_mobile/checkout/models/checkout_models.dart';

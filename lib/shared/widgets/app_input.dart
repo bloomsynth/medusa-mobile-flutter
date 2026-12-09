@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:medusa_mobile/theme/app_colors.dart';
 
 /// A labelled text field with the storefront's border states.

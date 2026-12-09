@@ -1,8 +1,8 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:medusa_mobile/app/router/app_router.dart';
 import 'package:medusa_mobile/theme/app_colors.dart';
 import 'package:medusa_mobile/theme/app_themes.dart';

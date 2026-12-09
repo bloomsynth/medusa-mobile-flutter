@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:medusa_mobile/address/view/address_form_screen.dart';
 import 'package:medusa_mobile/address/view/address_list_screen.dart';
 import 'package:medusa_mobile/api/models/models.dart';

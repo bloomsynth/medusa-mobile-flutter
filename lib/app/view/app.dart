@@ -1,7 +1,6 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:medusa_mobile/api/medusa_client.dart';
 import 'package:medusa_mobile/app/router/app_router.dart';
 import 'package:medusa_mobile/cart/cubit/cart_cubit.dart';
@@ -70,9 +69,7 @@ class _AppViewState extends State<_AppView> {
       supportedLocales: LocaleCubit.supportedLocales,
       localizationsDelegates: const [
         AppLocalizations.delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
       ],
       routerConfig: _router,
     );
