@@ -27,9 +27,17 @@ android {
         // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        // A local Medusa backend is served over plain http (10.0.2.2:9000).
+        // Debug builds allow it; release builds need https, unless built with
+        // -PallowCleartextTraffic=true (CI's smoke test against a local backend).
+        manifestPlaceholders["usesCleartextTraffic"] =
+            (project.findProperty("allowCleartextTraffic") ?: "false").toString()
     }
 
     buildTypes {
+        debug {
+            manifestPlaceholders["usesCleartextTraffic"] = "true"
+        }
         release {
             // TODO: Add your own signing config for the release build.
             // Signing with the debug keys for now, so `flutter run --release` works.

@@ -4,7 +4,4 @@
          to allow setting breakpoints, to provide hot reload, etc.
     -->
     <uses-permission android:name="android.permission.INTERNET"/>
-    <!-- A local Medusa backend is served over plain http (10.0.2.2:9000).
-         Debug builds only; release builds must use https. -->
-    <application android:usesCleartextTraffic="true"/>
 </manifest>

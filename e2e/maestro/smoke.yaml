@@ -1,0 +1,86 @@
+# Native smoke test: the app starts, loads the seeded Medusa catalog, and the
+# main screens and the add-to-cart flow render. Runs in CI on an Android
+# emulator and an iOS simulator against scripts/ci/medusa-backend.sh.
+#
+# Run locally against a seeded backend with an installed build, passing the
+# Android applicationId or the iOS bundle identifier:
+#   maestro test -e APP_ID=<app id> e2e/maestro
+#
+# Maestro sees Flutter's semantics tree. Tappable widgets merge their texts
+# into one label, so text inside cards is matched with .* around it; the tabs
+# have stable `tab-<name>` identifiers (Semantics.identifier).
+appId: ${APP_ID}
+name: Smoke test
+---
+- launchApp:
+    clearState: true
+# A freshly restored emulator can show a system "isn't responding" dialog over
+# the app (CI also hides these); wait it out if one appears.
+- runFlow:
+    when:
+      visible: ".*isn't responding.*"
+    commands:
+      - tapOn: 'Wait'
+- extendedWaitUntil:
+    visible: 'Search products'
+    timeout: 60000
+- takeScreenshot: 01-home
+
+# Main tabs, with categories from the backend.
+- tapOn:
+    id: 'tab-categories'
+- extendedWaitUntil:
+    visible: '.*Shirts.*'
+    timeout: 30000
+- takeScreenshot: 02-categories
+- tapOn:
+    id: 'tab-collections'
+- takeScreenshot: 03-collections
+- tapOn:
+    id: 'tab-profile'
+- extendedWaitUntil:
+    visible: '.*Sign in to view your profile and orders.*'
+    timeout: 30000
+- takeScreenshot: 04-profile
+- tapOn:
+    id: 'tab-home'
+
+# Catalog from the backend: any product card with a region price (which
+# products show first varies), then find a product with search and open it.
+- extendedWaitUntil:
+    visible: '.*€10\.00.*'
+    timeout: 30000
+- tapOn: 'Search products'
+# The search field has focus when the screen opens.
+- extendedWaitUntil:
+    visible: 'Type a product name to start searching'
+    timeout: 30000
+- inputText: 'Sweatpants'
+- hideKeyboard
+- extendedWaitUntil:
+    visible: '.*Medusa Sweatpants.*'
+    timeout: 30000
+- takeScreenshot: 05-search
+- tapOn: '.*Medusa Sweatpants.*'
+- extendedWaitUntil:
+    visible: '.*Select Size.*'
+    timeout: 30000
+- takeScreenshot: 06-product
+
+# Add a variant to the cart (the button is pinned below the scrolling page)
+# and open the cart.
+- scrollUntilVisible:
+    element: 'M'
+    direction: DOWN
+    optional: true
+- tapOn: 'M'
+- tapOn: '.*Add to cart.*'
+- extendedWaitUntil:
+    visible: 'View cart'
+    timeout: 30000
+- tapOn: 'View cart'
+- extendedWaitUntil:
+    visible: '.*Checkout.*'
+    timeout: 30000
+- assertVisible: '.*Medusa Sweatpants.*'
+- takeScreenshot: 07-cart

@@ -14,11 +14,12 @@ class TabbedShell extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final colors = context.colors;
+    // The ids are stable semantics identifiers for UI tests (Maestro).
     final tabs = [
-      (l10n.home, Icons.home_outlined),
-      (l10n.categories, Icons.grid_view_outlined),
-      (l10n.collections, Icons.menu),
-      (l10n.profile, Icons.person_outline),
+      ('home', l10n.home, Icons.home_outlined),
+      ('categories', l10n.categories, Icons.grid_view_outlined),
+      ('collections', l10n.collections, Icons.menu),
+      ('profile', l10n.profile, Icons.person_outline),
     ];
 
     return Scaffold(
@@ -36,8 +37,9 @@ class TabbedShell extends StatelessWidget {
                 for (var i = 0; i < tabs.length; i++)
                   Expanded(
                     child: _TabItem(
-                      label: tabs[i].$1,
-                      icon: tabs[i].$2,
+                      id: tabs[i].$1,
+                      label: tabs[i].$2,
+                      icon: tabs[i].$3,
                       selected: shell.currentIndex == i,
                       onTap: () => shell.goBranch(
                         i,
@@ -56,12 +58,14 @@ class TabbedShell extends StatelessWidget {
 
 class _TabItem extends StatelessWidget {
   const _TabItem({
+    required this.id,
     required this.label,
     required this.icon,
     required this.selected,
     required this.onTap,
   });
 
+  final String id;
   final String label;
   final IconData icon;
   final bool selected;
@@ -71,22 +75,28 @@ class _TabItem extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final color = selected ? colors.primary : colors.content;
-    return InkWell(
-      onTap: onTap,
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(icon, size: 18, color: color),
-          const SizedBox(height: 1),
-          Text(
-            label,
-            style: TextStyle(
-              fontSize: 14,
-              color: color,
-              fontWeight: selected ? FontWeight.w700 : FontWeight.w400,
+    return Semantics(
+      container: true,
+      identifier: 'tab-$id',
+      button: true,
+      selected: selected,
+      child: InkWell(
+        onTap: onTap,
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(icon, size: 18, color: color),
+            const SizedBox(height: 1),
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 14,
+                color: color,
+                fontWeight: selected ? FontWeight.w700 : FontWeight.w400,
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
