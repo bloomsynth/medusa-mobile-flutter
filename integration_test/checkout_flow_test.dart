@@ -4,9 +4,9 @@
 //
 // It places an order with manual payment, so point it at a development
 // backend only. The region needs a shipping option and the manual provider.
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:medusa_mobile/catalog/widgets/products_list.dart';
 import 'package:medusa_mobile/checkout/widgets/checkout_steps.dart';
 

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:medusa_mobile/shared/utils/product_price.dart';
 
 /// The price under a product card: the struck-out original when on sale.
