@@ -51,12 +51,17 @@ name: Smoke test
     timeout: 60000
 - takeScreenshot: 01-home
 
-# Main tabs, with categories from the backend (retried once like the home).
-- tapOn:
-    id: 'tab-categories'
-- extendedWaitUntil:
-    visible: '.*(Shirts|Retry).*'
-    timeout: 30000
+# Main tabs, with categories from the backend. On a busy simulator a tap can
+# be lost while the app is still busy, so each step that navigates taps again
+# if the next screen doesn't show up.
+- retry:
+    maxRetries: 2
+    commands:
+      - tapOn:
+          id: 'tab-categories'
+      - extendedWaitUntil:
+          visible: '.*(Shirts|Retry).*'
+          timeout: 30000
 - runFlow:
     when:
       visible: 'Retry'
@@ -70,21 +75,33 @@ name: Smoke test
 - tapOn:
     id: 'tab-collections'
 - takeScreenshot: 03-collections
-- tapOn:
-    id: 'tab-profile'
-- extendedWaitUntil:
-    visible: '.*Sign in to view your profile and orders.*'
-    timeout: 30000
+- retry:
+    maxRetries: 2
+    commands:
+      - tapOn:
+          id: 'tab-profile'
+      - extendedWaitUntil:
+          visible: '.*Sign in to view your profile and orders.*'
+          timeout: 30000
 - takeScreenshot: 04-profile
-- tapOn:
-    id: 'tab-home'
+- retry:
+    maxRetries: 2
+    commands:
+      - tapOn:
+          id: 'tab-home'
+      - extendedWaitUntil:
+          visible: 'Search products'
+          timeout: 30000
 
 # Find a product with search and open it.
-- tapOn: 'Search products'
-# The search field has focus when the screen opens.
-- extendedWaitUntil:
-    visible: 'Type a product name to start searching'
-    timeout: 30000
+- retry:
+    maxRetries: 2
+    commands:
+      - tapOn: 'Search products'
+      # The search field has focus when the screen opens.
+      - extendedWaitUntil:
+          visible: 'Type a product name to start searching'
+          timeout: 30000
 - inputText: 'Sweatpants'
 # Submitting closes the keyboard (hideKeyboard can't on iOS); with it open, the
 # first tap on a result only dismisses the keyboard.
@@ -93,10 +110,13 @@ name: Smoke test
     visible: '.*Medusa Sweatpants.*'
     timeout: 30000
 - takeScreenshot: 05-search
-- tapOn: '.*Medusa Sweatpants.*'
-- extendedWaitUntil:
-    visible: '.*Select Size.*'
-    timeout: 30000
+- retry:
+    maxRetries: 2
+    commands:
+      - tapOn: '.*Medusa Sweatpants.*'
+      - extendedWaitUntil:
+          visible: '.*Select Size.*'
+          timeout: 30000
 - takeScreenshot: 06-product
 
 # Add a variant to the cart (the button is pinned below the scrolling page)
@@ -110,9 +130,12 @@ name: Smoke test
 - extendedWaitUntil:
     visible: 'View cart'
     timeout: 30000
-- tapOn: 'View cart'
-- extendedWaitUntil:
-    visible: '.*Checkout.*'
-    timeout: 30000
+- retry:
+    maxRetries: 2
+    commands:
+      - tapOn: 'View cart'
+      - extendedWaitUntil:
+          visible: '.*Checkout.*'
+          timeout: 30000
 - assertVisible: '.*Medusa Sweatpants.*'
 - takeScreenshot: 07-cart

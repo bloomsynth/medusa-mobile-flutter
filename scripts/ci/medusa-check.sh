@@ -49,6 +49,12 @@ if [ "${1:-}" = --diagnose ] || [ "$status" != 0 ]; then
   psql "${DATABASE_URL:-}" --command \
     "select pid, state, wait_event_type, wait_event, now() - query_start as running_for, left(query, 120) as query from pg_stat_activity where datname = current_database()" || true
   echo "::endgroup::"
+  if command -v vm_stat > /dev/null; then
+    echo "::group::Runner load (macOS)"
+    top -l 1 -o cpu -n 12 -stats pid,command,cpu,mem | tail -n 25 || true
+    memory_pressure | tail -n 3 || true
+    echo "::endgroup::"
+  fi
   echo "::group::Medusa log (last lines)"
   tail -n 80 "$log_file" || true
   echo "::endgroup::"

@@ -273,6 +273,9 @@ jobs:
             CLANG_ENABLE_COMPILE_CACHE=YES \
             build | xcbeautify --renderer github-actions
           du -sh build/ios-derived/* || true
+          # Xcode's build services stay resident and hold memory the simulator,
+          # Maestro and the backend need on the small macOS runner.
+          killall XCBBuildService SWBBuildService SourceKitService 2> /dev/null || true
 
       # The backend sat idle through the long build; a fresh start keeps
       # requests from hanging, and the check shows the Store API answers.
