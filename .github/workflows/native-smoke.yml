@@ -19,9 +19,6 @@ name: Native smoke test
 # shortages), native-smoke-retry.yml re-runs it.
 on:
   workflow_dispatch:
-  # Temporary: run on this branch until the workflow is on main.
-  push:
-    branches: [claude/project-thread-y4noee]
 
 permissions:
   contents: read
