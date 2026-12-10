@@ -134,6 +134,8 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           script: echo "Created emulator snapshot."
       - name: Run smoke test on emulator
+        env:
+          PUBLISHABLE_API_KEY: ${{ steps.medusa.outputs.publishable_key }}
         uses: reactivecircus/android-emulator-runner@c9c93e6ba9c4194322e114c40970d5983d9a07cc # v2.38.0
         with:
           api-level: 35
@@ -151,7 +153,7 @@ jobs:
             adb install -r build/app/outputs/flutter-apk/app-release.apk
             sleep 20
             adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS
-            maestro test --env APP_ID=$(sed -n 's/^ *applicationId = "\(.*\)"$/\1/p' android/app/build.gradle.kts) --format junit --output build/maestro/report.xml --test-output-dir build/maestro --debug-output build/maestro/debug e2e/maestro || (maestro hierarchy --compact; echo "Maestro commands:"; find build/maestro/debug -name 'commands-*.json' -exec tail -c 4000 {} \; ; echo "Medusa log:"; tail -n 60 "$RUNNER_TEMP/medusa.log"; exit 1)
+            scripts/ci/run-maestro.sh android "$(sed -n 's/^ *applicationId = "\(.*\)"$/\1/p' android/app/build.gradle.kts)"
 
       - name: Upload smoke test results
         if: ${{ !cancelled() }}
@@ -308,13 +310,7 @@ jobs:
           app=build/ios-derived/Build/Products/Debug-iphonesimulator/Runner.app
           app_id="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app/Info.plist")"
           xcrun simctl install "$SIMULATOR_UDID" "$app"
-          maestro --device "$SIMULATOR_UDID" test --env APP_ID="$app_id" --format junit --output build/maestro/report.xml --test-output-dir build/maestro --debug-output build/maestro/debug e2e/maestro || {
-            echo "::group::Screen elements at failure"
-            maestro --device "$SIMULATOR_UDID" hierarchy --compact || true
-            echo "::endgroup::"
-            PUBLISHABLE_API_KEY="$PUBLISHABLE_API_KEY" scripts/ci/medusa-check.sh --diagnose || true
-            exit 1
-          }
+          scripts/ci/run-maestro.sh ios "$app_id" "$SIMULATOR_UDID"
 
       - name: Upload smoke test results
         if: ${{ !cancelled() }}
