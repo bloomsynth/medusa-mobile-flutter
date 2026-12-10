@@ -67,6 +67,7 @@ ADMIN_CORS=http://localhost:9000
 AUTH_CORS=http://localhost:8081,http://localhost:9000
 JWT_SECRET=ci-only-secret
 COOKIE_SECRET=ci-only-secret
+MEDUSA_DISABLE_TELEMETRY=true
 ENV
 echo "::endgroup::" >&2
 

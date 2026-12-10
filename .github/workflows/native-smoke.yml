@@ -272,6 +272,13 @@ jobs:
             build | xcbeautify --renderer github-actions
           du -sh build/ios-derived/* || true
 
+      # The backend sat idle through the long build; a fresh start keeps
+      # requests from hanging, and the check shows the Store API answers.
+      - name: Restart and check Medusa backend
+        env:
+          PUBLISHABLE_API_KEY: ${{ steps.medusa.outputs.publishable_key }}
+        run: scripts/ci/medusa-check.sh --restart
+
       # Booted after the build: a simulator booted earlier slows the build and
       # can be shut down by it.
       - name: Boot simulator
@@ -296,6 +303,7 @@ jobs:
         env:
           # Maestro's XCTest driver can start slowly right after a first boot.
           MAESTRO_DRIVER_STARTUP_TIMEOUT: '300000'
+          PUBLISHABLE_API_KEY: ${{ steps.medusa.outputs.publishable_key }}
         run: |
           app=build/ios-derived/Build/Products/Debug-iphonesimulator/Runner.app
           app_id="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app/Info.plist")"
@@ -304,9 +312,7 @@ jobs:
             echo "::group::Screen elements at failure"
             maestro --device "$SIMULATOR_UDID" hierarchy --compact || true
             echo "::endgroup::"
-            echo "::group::Medusa log (last lines)"
-            tail -n 60 "$RUNNER_TEMP/medusa.log" || true
-            echo "::endgroup::"
+            PUBLISHABLE_API_KEY="$PUBLISHABLE_API_KEY" scripts/ci/medusa-check.sh --diagnose || true
             exit 1
           }
 
