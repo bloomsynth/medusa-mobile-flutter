@@ -47,7 +47,7 @@ Sheet, and iOS (the project is set up for it but has not been built).
 
 ## Quick start
 
-You need Flutter 3.47+ (Dart 3.13+) and a running
+You need Flutter 3.47+ (Dart 3.13+; CI uses the version in `.fvmrc`) and a running
 [Medusa v2 backend](https://docs.medusajs.com/learn/installation).
 
 ```bash
@@ -161,6 +161,28 @@ run, so point them at a development backend only. They cover browsing, the
 cart, manual checkout, registration and sign-in, profile editing, saved
 addresses, the language setting and search. The Stripe Payment Sheet and iOS
 are not covered by any test; check those on a device.
+
+### Continuous integration
+
+- **Verify** (`.github/workflows/verify.yml`) runs on every pull request and
+  push to main: generated code is up to date, `dart format`, `flutter analyze`
+  and `flutter test`, on the Flutter version in `.fvmrc`.
+- **Native smoke test** (`.github/workflows/native-smoke.yml`) builds a
+  release APK and an iOS simulator app, starts a seeded Medusa backend at the
+  version in `.medusa-version` (`scripts/ci/medusa-backend.sh`), and runs the
+  Maestro flow in `e2e/maestro` on an Android emulator and an iOS simulator.
+  It takes 15 to 45 minutes, so it runs on demand (Actions tab or
+  `gh workflow run native-smoke.yml --ref <branch>`): before each release and
+  on branches that change native code, such as a Flutter upgrade.
+- **Native smoke test retry** (`.github/workflows/native-smoke-retry.yml`)
+  re-runs smoke test jobs that failed only because GitHub had no hosted
+  runner for them (macOS runner shortages), up to 3 attempts. A job that ran
+  and failed is never re-run; one that never gets a runner counts as not
+  verified.
+- Dependabot opens weekly pull requests for pub packages and GitHub Actions.
+
+To upgrade Flutter, change `.fvmrc`; to test against a newer Medusa, change
+`.medusa-version` and the badge above.
 
 On Windows, `android/gradle.properties` turns off Kotlin incremental
 compilation: it fails when the project and the pub cache are on different

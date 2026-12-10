@@ -1,0 +1,22 @@
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    groups:
+      actions:
+        patterns:
+          - "*"
+  - package-ecosystem: "pub"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    # Minor and patch updates arrive as one PR; major updates stay separate
+    # so breaking changes can be reviewed on their own. The Flutter SDK itself
+    # (.fvmrc) is upgraded by hand.
+    groups:
+      pub-minor-patch:
+        update-types:
+          - "minor"
+          - "patch"

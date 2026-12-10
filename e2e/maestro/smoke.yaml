@@ -1,0 +1,141 @@
+# Native smoke test: the app starts, loads the seeded Medusa catalog, and the
+# main screens and the add-to-cart flow render. Runs in CI on an Android
+# emulator and an iOS simulator against scripts/ci/medusa-backend.sh.
+#
+# Run locally against a seeded backend with an installed build, passing the
+# Android applicationId or the iOS bundle identifier:
+#   maestro test -e APP_ID=<app id> e2e/maestro
+#
+# Maestro sees Flutter's semantics tree. Tappable widgets merge their texts
+# into one label, so text inside cards is matched with .* around it; the tabs
+# have stable `tab-<name>` identifiers (Semantics.identifier).
+appId: ${APP_ID}
+name: Smoke test
+---
+# A freshly restored emulator can show a system "isn't responding" dialog (often
+# for the launcher) before or over the app; wait it out whenever one appears.
+- runFlow:
+    when:
+      visible: ".*isn't responding.*"
+    commands:
+      - tapOn:
+          text: 'Wait'
+          optional: true
+- launchApp:
+    clearState: true
+- runFlow:
+    when:
+      visible: ".*isn't responding.*"
+    commands:
+      - tapOn:
+          text: 'Wait'
+          optional: true
+- extendedWaitUntil:
+    visible: 'Search products'
+    timeout: 60000
+# Catalog from the backend: any product card with a region price (which
+# products show first varies). A request that fails shows an error with Retry
+# (on a busy iOS simulator the first requests can time out); retry once, as a
+# user would, before failing.
+- extendedWaitUntil:
+    visible: '.*(€10\.00|Retry).*'
+    timeout: 60000
+- runFlow:
+    when:
+      visible: 'Retry'
+    commands:
+      - takeScreenshot: 01-home-error
+      - tapOn: 'Retry'
+- extendedWaitUntil:
+    visible: '.*€10\.00.*'
+    timeout: 60000
+- takeScreenshot: 01-home
+
+# Main tabs, with categories from the backend. On a busy simulator a tap can
+# be lost while the app is still busy, so each step that navigates taps again
+# if the next screen doesn't show up.
+- retry:
+    maxRetries: 2
+    commands:
+      - tapOn:
+          id: 'tab-categories'
+      - extendedWaitUntil:
+          visible: '.*(Shirts|Retry).*'
+          timeout: 30000
+- runFlow:
+    when:
+      visible: 'Retry'
+    commands:
+      - takeScreenshot: 02-categories-error
+      - tapOn: 'Retry'
+- extendedWaitUntil:
+    visible: '.*Shirts.*'
+    timeout: 30000
+- takeScreenshot: 02-categories
+- tapOn:
+    id: 'tab-collections'
+- takeScreenshot: 03-collections
+- retry:
+    maxRetries: 2
+    commands:
+      - tapOn:
+          id: 'tab-profile'
+      - extendedWaitUntil:
+          visible: '.*Sign in to view your profile and orders.*'
+          timeout: 30000
+- takeScreenshot: 04-profile
+- retry:
+    maxRetries: 2
+    commands:
+      - tapOn:
+          id: 'tab-home'
+      - extendedWaitUntil:
+          visible: 'Search products'
+          timeout: 30000
+
+# Find a product with search and open it.
+- retry:
+    maxRetries: 2
+    commands:
+      - tapOn: 'Search products'
+      # The search field has focus when the screen opens.
+      - extendedWaitUntil:
+          visible: 'Type a product name to start searching'
+          timeout: 30000
+- inputText: 'Sweatpants'
+# Submitting closes the keyboard (hideKeyboard can't on iOS); with it open, the
+# first tap on a result only dismisses the keyboard.
+- pressKey: Enter
+- extendedWaitUntil:
+    visible: '.*Medusa Sweatpants.*'
+    timeout: 30000
+- takeScreenshot: 05-search
+- retry:
+    maxRetries: 2
+    commands:
+      - tapOn: '.*Medusa Sweatpants.*'
+      - extendedWaitUntil:
+          visible: '.*Select Size.*'
+          timeout: 30000
+- takeScreenshot: 06-product
+
+# Add a variant to the cart (the button is pinned below the scrolling page)
+# and open the cart.
+- scrollUntilVisible:
+    element: 'M'
+    direction: DOWN
+    optional: true
+- tapOn: 'M'
+- tapOn: '.*Add to cart.*'
+- extendedWaitUntil:
+    visible: 'View cart'
+    timeout: 30000
+- retry:
+    maxRetries: 2
+    commands:
+      - tapOn: 'View cart'
+      - extendedWaitUntil:
+          visible: '.*Checkout.*'
+          timeout: 30000
+- assertVisible: '.*Medusa Sweatpants.*'
+- takeScreenshot: 07-cart
