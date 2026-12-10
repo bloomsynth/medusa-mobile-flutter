@@ -145,7 +145,7 @@ jobs:
           script: |
             adb shell settings put global hide_error_dialogs 1
             adb install -r build/app/outputs/flutter-apk/app-release.apk
-            maestro test --env APP_ID=$(sed -n 's/^ *applicationId = "\(.*\)"$/\1/p' android/app/build.gradle.kts) --format junit --output build/maestro/report.xml --test-output-dir build/maestro --debug-output build/maestro/debug e2e/maestro || (maestro hierarchy --compact; exit 1)
+            maestro test --env APP_ID=$(sed -n 's/^ *applicationId = "\(.*\)"$/\1/p' android/app/build.gradle.kts) --format junit --output build/maestro/report.xml --test-output-dir build/maestro --debug-output build/maestro/debug e2e/maestro || (maestro hierarchy --compact; echo "Medusa log:"; tail -n 60 "$RUNNER_TEMP/medusa.log"; exit 1)
 
       - name: Upload smoke test results
         if: ${{ !cancelled() }}
@@ -297,6 +297,9 @@ jobs:
           maestro --device "$SIMULATOR_UDID" test --env APP_ID="$app_id" --format junit --output build/maestro/report.xml --test-output-dir build/maestro --debug-output build/maestro/debug e2e/maestro || {
             echo "::group::Screen elements at failure"
             maestro --device "$SIMULATOR_UDID" hierarchy --compact || true
+            echo "::endgroup::"
+            echo "::group::Medusa log (last lines)"
+            tail -n 60 "$RUNNER_TEMP/medusa.log" || true
             echo "::endgroup::"
             exit 1
           }
