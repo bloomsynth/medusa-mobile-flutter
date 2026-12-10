@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Restarts the backend that scripts/ci/medusa-backend.sh set up (when called
-# with --restart), then checks that the Store API answers the requests the app
+# Restarts the backend that scripts/ci/medusa-backend.sh set up and raises its
+# priority (when called with --restart), then checks that the Store API answers the requests the app
 # makes first, printing how long each takes. With --diagnose, also prints what
 # the database is doing, for a smoke test that saw requests hang.
 #
@@ -22,6 +22,16 @@ if [ "${1:-}" = --restart ]; then
     curl --silent --fail "$base/health" > /dev/null && break
     sleep 2
   done
+fi
+
+# The iOS simulator running a debug Flutter app keeps the macOS runner's CPUs
+# busy, and requests to a backend at normal priority then went unanswered for
+# over 30 seconds. Raise the priority of Medusa and PostgreSQL where possible.
+if [ "${1:-}" = --restart ] && sudo -n true 2> /dev/null; then
+  for pid in $(pgrep -f "[m]edusa start") $(pgrep -x postgres); do
+    sudo -n renice -n -10 -p "$pid" > /dev/null || true
+  done
+  echo "Raised the priority of Medusa and PostgreSQL."
 fi
 
 status=0

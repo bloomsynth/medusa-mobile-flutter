@@ -34,22 +34,32 @@ name: Smoke test
     visible: 'Search products'
     timeout: 60000
 # Catalog from the backend: any product card with a region price (which
-# products show first varies).
+# products show first varies). A request that fails shows an error with Retry
+# (on a busy iOS simulator the first requests can time out); retry once, as a
+# user would, before failing.
+- extendedWaitUntil:
+    visible: '.*(€10\.00|Retry).*'
+    timeout: 60000
+- runFlow:
+    when:
+      visible: 'Retry'
+    commands:
+      - takeScreenshot: 01-home-error
+      - tapOn: 'Retry'
 - extendedWaitUntil:
     visible: '.*€10\.00.*'
     timeout: 60000
 - takeScreenshot: 01-home
 
-# Main tabs, with categories from the backend. A request that fails shows an
-# error with Retry; retry once, as a user would, before failing.
+# Main tabs, with categories from the backend (retried once like the home).
 - tapOn:
     id: 'tab-categories'
 - extendedWaitUntil:
-    visible: '.*(Shirts|An error occurred).*'
+    visible: '.*(Shirts|Retry).*'
     timeout: 30000
 - runFlow:
     when:
-      visible: 'An error occurred'
+      visible: 'Retry'
     commands:
       - takeScreenshot: 02-categories-error
       - tapOn: 'Retry'
