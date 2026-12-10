@@ -14,6 +14,9 @@ name: Native smoke test
 # on main before each release, and on a branch that changes native code, such
 # as a Flutter upgrade. Runs on main save the caches (Gradle, Xcode compilation,
 # Swift packages) that runs on other branches restore.
+#
+# When a job fails only because no hosted runner picked it up (macOS runner
+# shortages), native-smoke-retry.yml re-runs it.
 on:
   workflow_dispatch:
   # Temporary: run on this branch until the workflow is on main.
@@ -140,12 +143,15 @@ jobs:
           force-avd-creation: false
           disable-animations: true
           emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-          # hide_error_dialogs: a restored snapshot can show a system "isn't
-          # responding" dialog over the app.
+          # The launcher can still raise an "isn't responding" dialog while the
+          # restored snapshot settles, so give it time and close system dialogs
+          # before the flow starts (the flow also handles one appearing later).
           script: |
             adb shell settings put global hide_error_dialogs 1
             adb install -r build/app/outputs/flutter-apk/app-release.apk
-            maestro test --env APP_ID=$(sed -n 's/^ *applicationId = "\(.*\)"$/\1/p' android/app/build.gradle.kts) --format junit --output build/maestro/report.xml --test-output-dir build/maestro --debug-output build/maestro/debug e2e/maestro || (maestro hierarchy --compact; echo "Medusa log:"; tail -n 60 "$RUNNER_TEMP/medusa.log"; exit 1)
+            sleep 20
+            adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS
+            maestro test --env APP_ID=$(sed -n 's/^ *applicationId = "\(.*\)"$/\1/p' android/app/build.gradle.kts) --format junit --output build/maestro/report.xml --test-output-dir build/maestro --debug-output build/maestro/debug e2e/maestro || (maestro hierarchy --compact; echo "Maestro commands:"; find build/maestro/debug -name 'commands-*.json' -exec tail -c 4000 {} \; ; echo "Medusa log:"; tail -n 60 "$RUNNER_TEMP/medusa.log"; exit 1)
 
       - name: Upload smoke test results
         if: ${{ !cancelled() }}
