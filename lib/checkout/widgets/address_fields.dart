@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:medusa_mobile/api/models/models.dart';
 import 'package:medusa_mobile/l10n/l10n.dart';
 import 'package:medusa_mobile/shared/utils/validators.dart';

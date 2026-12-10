@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:medusa_mobile/theme/app_colors.dart';
 
 /// The built-in themes. Add a name and its two color sets to ship another.

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The five theme tokens the storefront is drawn with, plus neutral greys.
 ///

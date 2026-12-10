@@ -1,6 +1,6 @@
 import 'package:carousel_slider/carousel_slider.dart';
 import 'package:dio/dio.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:medusa_mobile/shared/widgets/widgets.dart';
 import 'package:medusa_mobile/theme/app_colors.dart';
 
