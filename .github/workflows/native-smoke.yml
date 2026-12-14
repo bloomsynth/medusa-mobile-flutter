@@ -145,8 +145,13 @@ jobs:
           # The launcher can still raise an "isn't responding" dialog while the
           # restored snapshot settles, so give it time and close system dialogs
           # before the flow starts (the flow also handles one appearing later).
+          # The cached emulator image can hold the app from the run that created
+          # it, signed with that runner's throwaway debug key, so remove it
+          # first or the install fails with INSTALL_FAILED_UPDATE_INCOMPATIBLE.
+          # (Each script line runs in its own shell, so no variables.)
           script: |
             adb shell settings put global hide_error_dialogs 1
+            adb uninstall "$(sed -n 's/^ *applicationId = "\(.*\)"$/\1/p' android/app/build.gradle.kts)" || true
             adb install -r build/app/outputs/flutter-apk/app-release.apk
             sleep 20
             adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS
