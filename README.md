@@ -179,6 +179,12 @@ are not covered by any test; check those on a device.
   runner for them (macOS runner shortages), up to 3 attempts. A job that ran
   and failed is never re-run; one that never gets a runner counts as not
   verified.
+- **Release** (`.github/workflows/release.yml`) publishes a GitHub release
+  when a `v<version>` tag is pushed. The tag must match the `version` in
+  `pubspec.yaml` (without the build number). An annotated tag's message, after
+  its first line, starts the release notes, followed by GitHub's generated
+  notes. To release a tag whose commit predates the workflow, run it from the
+  Actions tab or with `gh workflow run release.yml -f tag=<tag>`.
 - Dependabot opens weekly pull requests for pub packages and GitHub Actions.
 
 To upgrade Flutter, change `.fvmrc`; to test against a newer Medusa, change
