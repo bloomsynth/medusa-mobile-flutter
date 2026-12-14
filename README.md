@@ -180,11 +180,13 @@ are not covered by any test; check those on a device.
   and failed is never re-run; one that never gets a runner counts as not
   verified.
 - **Release** (`.github/workflows/release.yml`) publishes a GitHub release
-  when a `v<version>` tag is pushed. The tag must match the `version` in
-  `pubspec.yaml` (without the build number). An annotated tag's message, after
-  its first line, starts the release notes, followed by GitHub's generated
-  notes. To release a tag whose commit predates the workflow, run it from the
-  Actions tab or with `gh workflow run release.yml -f tag=<tag>`.
+  for a `v<version>` tag, marked as latest. The tag must match the `version`
+  in `pubspec.yaml` (without the build number). Push the tag, or run the
+  workflow and let it create the tag:
+  `gh workflow run release.yml -f tag=v1.3.0 -f target=<commit SHA> -f notes=...`.
+  The notes start with the given notes (or an annotated tag's message after
+  its first line), followed by GitHub's generated notes. A tag push runs the
+  workflow file at the tagged commit, so for older commits run it by hand.
 - Dependabot opens weekly pull requests for pub packages and GitHub Actions.
 
 To upgrade Flutter, change `.fvmrc`; to test against a newer Medusa, change
