@@ -10,7 +10,7 @@ ported from
 [React Native version](https://github.com/bloomsynth/medusa-mobile-react-native)
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
-[![Tested with Medusa 2.23.2](https://img.shields.io/badge/Medusa-tested%20with%202.23.2-blue)](https://github.com/medusajs/medusa/releases/tag/v2.23.2)
+[![Tested with Medusa 2.25.0](https://img.shields.io/badge/Medusa-tested%20with%202.25.0-blue)](https://github.com/medusajs/medusa/releases/tag/v2.25.0)
 
 <img src="https://bloomsynth.com/images/medusa-mobile-flutter-cover.png" alt="Medusa Mobile Flutter" />
 
