@@ -51,7 +51,8 @@ if [ "${1:-}" = --diagnose ] || [ "$status" != 0 ]; then
   echo "::endgroup::"
   if command -v vm_stat > /dev/null; then
     echo "::group::Runner load (macOS)"
-    top -l 1 -o cpu -n 12 -stats pid,command,cpu,mem | tail -n 25 || true
+    # The first sample always reports 0% CPU per process; print the second.
+    top -l 2 -s 2 -o cpu -n 12 -stats pid,command,cpu,mem | tail -n 25 || true
     memory_pressure | tail -n 3 || true
     echo "::endgroup::"
   fi
