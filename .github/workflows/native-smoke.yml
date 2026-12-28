@@ -186,6 +186,12 @@ jobs:
         with:
           node-version: '24'
 
+      # Spotlight indexes the files the job writes (packages, build output, the
+      # simulator) and competes with the simulator for the runner's 3 cores.
+      - name: Turn off Spotlight indexing
+        run: |
+          mdutil -s -a || true
+          sudo mdutil -a -i off || true
       - name: Start PostgreSQL
         run: |
           brew install postgresql@17
