@@ -5,6 +5,8 @@ Browsing, search, cart, checkout, accounts and themes for iOS and Android,
 ported from
 [medusa-mobile-react-native](https://github.com/bloomsynth/medusa-mobile-react-native).
 
+Made by [BloomSynth](https://bloomsynth.com/medusa-mobile/flutter/).
+
 [Website](https://bloomsynth.com/medusa-mobile/flutter/) ·
 [Tutorial](https://codingislove.com/medusa-mobile-flutter/) ·
 [React Native version](https://github.com/bloomsynth/medusa-mobile-react-native)
@@ -40,10 +42,11 @@ publishable key; admin credentials and secret keys never belong in the app.
 
 ## Status
 
-Checked on Android against the Medusa 2.22.1 starter backend, where the
-checkout, account, address, settings and search flows run as end-to-end tests
-on a device. Not yet checked: a real test payment through the Stripe Payment
-Sheet, and iOS (the project is set up for it but has not been built).
+A smoke test builds the app and runs it against the Medusa version in the badge
+above, on an Android emulator and an iOS simulator: browsing and adding to the
+cart. The checkout, account, address, settings and search flows were checked as
+end-to-end tests on an Android device with Medusa 2.22.1. Not yet checked: a
+real test payment through the Stripe Payment Sheet, and a physical iPhone.
 
 ## Quick start
 
